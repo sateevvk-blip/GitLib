@@ -5,6 +5,10 @@ import { errorMessage, toast } from '../lib/toast';
 export function CopiesPanel({ id, online }: { id: string; online: boolean }) {
   const local = useQuery({ queryKey: ['copies', id], queryFn: () => api.copies(id) });
   const release = useMutation({ mutationFn: () => api.release(id) });
+  const open = useMutation({
+    mutationFn: () => api.openCopies(id),
+    onError: (error) => toast('error', errorMessage(error)),
+  });
   const save = useMutation({
     mutationFn: (assetId?: number | string) => api.saveCopy(id, assetId),
     onSuccess: ({ updated }) => {
@@ -15,12 +19,12 @@ export function CopiesPanel({ id, online }: { id: string; online: boolean }) {
   });
   const busy = !online || save.isPending || release.isPending;
   return (
-    <section className="panel" style={{ overflowWrap: 'anywhere' }}>
-      <h2>Локальные копии</h2>
+    <section className="panel copies-panel">
+      <div className="panel-head"><h2>Локальные копии</h2></div>
       <p>Скиллы сохраняются вместе со всем репозиторием в ZIP.</p>
       <button className="btn" disabled={busy} onClick={() => save.mutate(undefined)}>
         {local.data?.files.some(file => file.startsWith('skills-')) ? 'Проверить и обновить ZIP' : 'Скачать ZIP'}
-      </button>{' '}
+      </button>
       <button className="btn" disabled={busy} onClick={() => release.mutate()}>
         {release.isPending ? 'Проверяю…' : 'Проверить установщики'}
       </button>
@@ -38,8 +42,10 @@ export function CopiesPanel({ id, online }: { id: string; online: boolean }) {
       </>}
       {save.isPending && <p role="status">Загрузка…</p>}
       {local.error && <p role="alert">{errorMessage(local.error)}</p>}
-      {local.data && <>
-        <p>{local.data.folder}</p>
+      {local.data && local.data.files.length > 0 && <>
+        <button className="btn" title={local.data.folder} disabled={open.isPending} onClick={() => open.mutate()}>
+          Открыть папку
+        </button>
         <ul>{local.data.files.map(file => <li key={file}>
           {file}{' '}
           {/^\d+-/.test(file) && (

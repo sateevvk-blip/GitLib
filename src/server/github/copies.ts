@@ -1,3 +1,6 @@
+import { execFile, spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { promisify } from 'node:util';
 import path from 'node:path';
 import { mkdir, readdir, rename, rm } from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
@@ -25,8 +28,29 @@ export async function localCopies(folder: string) {
   return { folder, files };
 }
 
+export async function openCopies(fullName: string) {
+  const { folder, files } = await localCopies(copyFolder(fullName));
+  if (!files.length) throw new ValidationError('В папке нет скачанных файлов');
+  try {
+    if (process.platform === 'win32') {
+      const child = spawn('explorer.exe', [folder], { stdio: 'ignore', detached: true });
+      await once(child, 'spawn');
+      child.unref();
+    } else {
+      await promisify(execFile)(process.platform === 'darwin' ? 'open' : 'xdg-open', [folder]);
+    }
+  } catch {
+    throw new ValidationError('Не удалось открыть папку ' + folder);
+  }
+}
+
 export async function latestRelease(base: string, token: string) {
-  const response = await githubFetch(base + '/releases/latest', token);
+  const response = await githubFetch(base + '/releases/latest', token).catch(error => {
+    if (error instanceof GithubError && error.code === 'not_found') {
+      throw new GithubError('Стабильный релиз не найден или нет доступа к нему.', 'not_found', 404);
+    }
+    throw error;
+  });
   const release = releaseSchema.parse(await response.json());
   return {
     version: release.tag_name,

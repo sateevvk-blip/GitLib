@@ -98,6 +98,7 @@ export const api = {
   listRepos: (q: LibraryQuery) => request<{ items: RepoSummary[]; total: number }>(`/api/repos?${queryToParams(q)}`),
   facets: () => request<Facets>('/api/facets'),
   getRepo: (id: string) => request<Repo>(`/api/repos/${encodeURIComponent(id)}`),
+  openCopies: (id: string) => request<void>(`/api/repos/${encodeURIComponent(id)}/copies/open`, { method: 'POST' }),
   copies: (id: string) => request<{ folder: string; files: string[] }>(`/api/repos/${encodeURIComponent(id)}/copies`),
   release: (id: string) => request<{ version: string; assets: { id: number; name: string }[] }>(
     `/api/repos/${encodeURIComponent(id)}/release`, { method: 'POST' }),

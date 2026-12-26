@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { config } from '../src/server/config.js';
-import { copyFolder, localCopies, saveCopy } from '../src/server/github/copies.js';
+import { copyFolder, latestRelease, localCopies, openCopies, saveCopy } from '../src/server/github/copies.js';
 import { tempDataDir } from './helpers.js';
 
 it('повторная проверка пропускает скачанное, обрыв оставляет старый установщик', async () => {
@@ -17,6 +17,7 @@ it('повторная проверка пропускает скачанное,
     .mockResolvedValueOnce(release(2)).mockResolvedValueOnce(new Response('xyz'));
   vi.stubGlobal('fetch', fetch);
   try {
+    await expect(openCopies(repo)).rejects.toThrow('нет скачанных файлов');
     const first = await saveCopy(repo, '', 1);
     expect((await saveCopy(repo, '', first.name)).updated).toBe(false);
     await expect(saveCopy(repo, '', first.name)).rejects.toThrow('не полностью');
@@ -26,5 +27,14 @@ it('повторная проверка пропускает скачанное,
   } finally {
     vi.unstubAllGlobals();
     config.dataDir = previous;
+  }
+});
+
+it('404 релиза не означает отсутствие репозитория', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
+  try {
+    await expect(latestRelease('https://api.github.com/repos/octo/example', '')).rejects.toThrow('Стабильный релиз');
+  } finally {
+    vi.unstubAllGlobals();
   }
 });

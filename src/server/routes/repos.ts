@@ -1,4 +1,4 @@
-import { copyFolder, latestRelease, localCopies, saveCopy } from '../github/copies.js';
+import { copyFolder, latestRelease, localCopies, openCopies, saveCopy } from '../github/copies.js';
 import { normalizeRepoInput } from '../../shared/normalize.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -65,6 +65,11 @@ function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
 export function registerRepoRoutes(app: FastifyInstance, service: LibraryService, token: () => string): void {
   app.get<{ Params: { id: string } }>('/api/repos/:id/copies', async req =>
     localCopies(copyFolder(service.get(req.params.id).fullName)));
+
+  app.post<{ Params: { id: string } }>('/api/repos/:id/copies/open', async (req, reply) => {
+    await openCopies(service.get(req.params.id).fullName);
+    return reply.code(204).send();
+  });
 
   app.post<{ Params: { id: string } }>('/api/repos/:id/release', async req => {
     const repo = normalizeRepoInput(service.get(req.params.id).fullName);

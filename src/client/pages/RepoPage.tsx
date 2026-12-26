@@ -233,13 +233,6 @@ export function RepoPage() {
           <a className="btn" href={g.htmlUrl} target="_blank" rel="noopener noreferrer">
             <ExternalLink size={16} /> GitHub
           </a>
-          <a
-            className="btn"
-            href="#skills-check"
-            title="Посмотреть результаты проверки в карточке репозитория"
-          >
-            <ExternalLink size={16} /> Проверить на skills.sh
-          </a>
           <button type="button" className="btn" onClick={doRefresh} disabled={busy || !online} title={online ? 'Заново получить данные с GitHub' : 'Нет сети'}>
             {refresh.isPending ? <span className="spinner" /> : <RefreshCw size={16} />}
             Обновить
@@ -253,7 +246,6 @@ export function RepoPage() {
       <div className="repo-layout">
         <div className="repo-main">
           <AnalysisPanel repo={repo} llmConfigured={llmConfigured} online={online} pending={analyze.isPending} onAnalyze={doAnalyze} />
-          <CopiesPanel key={'copies-' + repo.id} id={repo.id} online={online} />
           <SkillsPanel key={repo.id} repoId={repo.id} />
 
           <section className="panel">
@@ -430,6 +422,8 @@ export function RepoPage() {
               </button>
             </form>
           </section>
+
+          <CopiesPanel key={'copies-' + repo.id} id={repo.id} online={online} />
 
           <div className="muted" style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, padding: '0 6px' }}>
             Добавлен {formatDate(repo.user.addedAt)} · правки {relativeDate(repo.user.updatedAt)}

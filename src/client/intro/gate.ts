@@ -7,6 +7,16 @@ import { INTRO_DURATION } from './timeline';
 
 const SEEN_KEY = 'gitlib.intro';
 
+export const INTRO_ENABLED_KEY = 'gitlib.intro.enabled';
+
+export function introEnabled(): boolean {
+  try {
+    return localStorage.getItem(INTRO_ENABLED_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
 let active = false;
 const waiters: (() => void)[] = [];
 
@@ -61,7 +71,7 @@ export function frozenIntroTime(): number | null {
 export function shouldPlayIntro(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   if (frozenIntroTime() !== null) return true;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (!introEnabled() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   try {
     return sessionStorage.getItem(SEEN_KEY) !== '1';
   } catch {
