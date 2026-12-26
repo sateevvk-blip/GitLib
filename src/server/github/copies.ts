@@ -91,7 +91,7 @@ export async function saveCopy(fullName: string, token: string, assetId?: number
   const limit = 2 ** 31;
   const temp = path.join(folder, '.' + randomUUID());
   try {
-    const response = await githubFetch(url, token, assetId ? 'application/octet-stream' : undefined, 300_000);
+    const response = await githubFetch(url, token, assetId ? 'application/octet-stream' : undefined, true);
     if (!response.body) throw new ValidationError('GitHub вернул пустой файл');
     let bytes = 0;
     await pipeline(response.body, async function* (source) {

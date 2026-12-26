@@ -10,8 +10,10 @@ it('повторная проверка пропускает скачанное,
   const release = (id: number) => Response.json({
     tag_name: 'v' + id, assets: [{ id, name: 'app-' + id + '.0.dmg', size: 3 }],
   });
+  const download = new Response('abc');
+  const buffer = vi.spyOn(download, 'arrayBuffer');
   const fetch = vi.fn()
-    .mockResolvedValueOnce(release(1)).mockResolvedValueOnce(new Response('abc'))
+    .mockResolvedValueOnce(release(1)).mockResolvedValueOnce(download)
     .mockResolvedValueOnce(release(1))
     .mockResolvedValueOnce(release(2)).mockResolvedValueOnce(new Response('ab'))
     .mockResolvedValueOnce(release(2)).mockResolvedValueOnce(new Response('xyz'));
@@ -23,6 +25,7 @@ it('повторная проверка пропускает скачанное,
     await expect(saveCopy(repo, '', first.name)).rejects.toThrow('не полностью');
     expect((await localCopies(copyFolder(repo))).files).toEqual([first.name]);
     expect((await saveCopy(repo, '', first.name)).name).toBe('2-app-2.0.dmg');
+    expect(buffer).not.toHaveBeenCalled();
     expect(fetch).toHaveBeenCalledTimes(7);
   } finally {
     vi.unstubAllGlobals();

@@ -55,10 +55,14 @@ function isNetworkError(e: unknown): boolean {
   );
 }
 
-export async function githubFetch(url: string, token: string, accept?: string, timeout = config.githubTimeoutMs): Promise<Response> {
+export async function githubFetch(url: string, token: string, accept?: string, streamFile = false): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(url, { headers: headers(token, accept), signal: AbortSignal.timeout(timeout) });
+    const live = await fetch(url, { headers: headers(token, accept), signal: AbortSignal.timeout(streamFile ? 300_000 : config.githubTimeoutMs) });
+    if (streamFile && live.ok) return live;
+    // Тело читается здесь же: таймаут на нём — это «нет связи», а не внутренняя ошибка у вызывающего.
+    const body = await live.arrayBuffer();
+    res = new Response(body.byteLength ? body : null, { status: live.status, headers: live.headers });
   } catch (e) {
     if (isNetworkError(e)) {
       throw new GithubError('Нет связи с GitHub. Проверьте подключение к интернету.', 'offline', 503);
