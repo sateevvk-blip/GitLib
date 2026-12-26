@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState, type FormEvent } from 'react';
 import { AlertTriangle, Sparkles, X } from 'lucide-react';
 import type { ToolSummary } from '../../shared/types.js';
@@ -89,7 +90,7 @@ export function RecommendPanel({ initialTask, onTaskChange, onClose, activeTags,
     <section className="panel recommend" aria-label="Подбор под задачу">
       <div className="panel-head">
         <h2>
-          <Sparkles /> Подобрать под задачу
+          <Sparkles /> Подобрать под задачу · репозитории и инструменты
         </h2>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
           <X size={14} />
@@ -146,19 +147,25 @@ export function RecommendPanel({ initialTask, onTaskChange, onClose, activeTags,
               </div>
             )}
             {result.items.length === 0 ? (
-              <p className="recommend-empty">Подходящих инструментов не нашлось.</p>
+              <p className="recommend-empty">Подходящих вариантов не нашлось.</p>
             ) : (
               <ol className="grid tool-grid recommend-list">
                 {result.items.map(({ tool, reason, fit }, i) => (
                   <li key={tool.id} className="recommend-item">
-                    <ToolCard
+                    {tool.id.startsWith('repo:') ? (
+                      <div className="panel">
+                        <small>Репозиторий GitHub</small>
+                        <h3><Link to={`/repo/${encodeURIComponent(tool.id.slice(5))}`}>{tool.source.title}</Link></h3>
+                        <p>{tool.analysis.summary || tool.source.description}</p>
+                      </div>
+                    ) : <ToolCard
                       tool={{ ...tool, user: { ...tool.user, favorite: favs[tool.id] ?? tool.user.favorite } }}
                       index={i}
                       activeTags={activeTags}
                       onToggleFavorite={toggleFavorite}
                       onTagClick={onTagClick}
                       compact
-                    />
+                    />}
                     {(fit || reason) && (
                       <div className="recommend-why">
                         {fit && <span className={`recommend-fit is-${fit}`}>{FIT_LABEL[fit]}</span>}

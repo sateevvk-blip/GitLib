@@ -22,6 +22,7 @@ import type { Repo, RepoStatus } from '../../shared/types.js';
 import { STATUS_LABELS } from '../../shared/types.js';
 import { useAnalyzeRepo, useCollectionMutations, useCollections, useDeleteRepo, usePatchRepo, useRefreshRepo, useRepo, useSettings } from '../api/hooks';
 import { Avatar } from '../components/Avatar';
+import { CopiesPanel } from '../components/CopiesPanel';
 import { SkillsPanel } from '../components/SkillsPanel';
 import { StatusSelect } from '../components/StatusBadge';
 import { Markdown } from '../components/Markdown';
@@ -252,6 +253,7 @@ export function RepoPage() {
       <div className="repo-layout">
         <div className="repo-main">
           <AnalysisPanel repo={repo} llmConfigured={llmConfigured} online={online} pending={analyze.isPending} onAnalyze={doAnalyze} />
+          <CopiesPanel key={'copies-' + repo.id} id={repo.id} online={online} />
           <SkillsPanel key={repo.id} repoId={repo.id} />
 
           <section className="panel">

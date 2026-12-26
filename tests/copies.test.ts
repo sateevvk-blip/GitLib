@@ -1,0 +1,30 @@
+import { expect, it, vi } from 'vitest';
+import { config } from '../src/server/config.js';
+import { copyFolder, localCopies, saveCopy } from '../src/server/github/copies.js';
+import { tempDataDir } from './helpers.js';
+
+it('повторная проверка пропускает скачанное, обрыв оставляет старый установщик', async () => {
+  const previous = config.dataDir;
+  config.dataDir = tempDataDir();
+  const repo = 'octo/example';
+  const release = (id: number) => Response.json({
+    tag_name: 'v' + id, assets: [{ id, name: 'app-' + id + '.0.dmg', size: 3 }],
+  });
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(release(1)).mockResolvedValueOnce(new Response('abc'))
+    .mockResolvedValueOnce(release(1))
+    .mockResolvedValueOnce(release(2)).mockResolvedValueOnce(new Response('ab'))
+    .mockResolvedValueOnce(release(2)).mockResolvedValueOnce(new Response('xyz'));
+  vi.stubGlobal('fetch', fetch);
+  try {
+    const first = await saveCopy(repo, '', 1);
+    expect((await saveCopy(repo, '', first.name)).updated).toBe(false);
+    await expect(saveCopy(repo, '', first.name)).rejects.toThrow('не полностью');
+    expect((await localCopies(copyFolder(repo))).files).toEqual([first.name]);
+    expect((await saveCopy(repo, '', first.name)).name).toBe('2-app-2.0.dmg');
+    expect(fetch).toHaveBeenCalledTimes(7);
+  } finally {
+    vi.unstubAllGlobals();
+    config.dataDir = previous;
+  }
+});

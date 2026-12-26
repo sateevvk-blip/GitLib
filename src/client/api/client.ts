@@ -98,6 +98,11 @@ export const api = {
   listRepos: (q: LibraryQuery) => request<{ items: RepoSummary[]; total: number }>(`/api/repos?${queryToParams(q)}`),
   facets: () => request<Facets>('/api/facets'),
   getRepo: (id: string) => request<Repo>(`/api/repos/${encodeURIComponent(id)}`),
+  copies: (id: string) => request<{ folder: string; files: string[] }>(`/api/repos/${encodeURIComponent(id)}/copies`),
+  release: (id: string) => request<{ version: string; assets: { id: number; name: string }[] }>(
+    `/api/repos/${encodeURIComponent(id)}/release`, { method: 'POST' }),
+  saveCopy: (id: string, assetId?: number | string) => request<{ updated: boolean; name: string }>(
+    `/api/repos/${encodeURIComponent(id)}/copies`, { method: 'POST', body: JSON.stringify({ assetId }) }),
   getRepoSkills: (id: string) => request<SkillsReport>(`/api/repos/${encodeURIComponent(id)}/skills`),
   addRepo: (input: string) => request<Repo>('/api/repos', { method: 'POST', body: JSON.stringify({ input }) }),
   patchRepo: (id: string, patch: UserPatch) =>

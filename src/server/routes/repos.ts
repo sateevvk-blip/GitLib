@@ -1,3 +1,5 @@
+import { copyFolder, latestRelease, localCopies, saveCopy } from '../github/copies.js';
+import { normalizeRepoInput } from '../../shared/normalize.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { LibraryService } from '../library/service.js';
@@ -60,7 +62,20 @@ function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
   return r.data;
 }
 
-export function registerRepoRoutes(app: FastifyInstance, service: LibraryService): void {
+export function registerRepoRoutes(app: FastifyInstance, service: LibraryService, token: () => string): void {
+  app.get<{ Params: { id: string } }>('/api/repos/:id/copies', async req =>
+    localCopies(copyFolder(service.get(req.params.id).fullName)));
+
+  app.post<{ Params: { id: string } }>('/api/repos/:id/release', async req => {
+    const repo = normalizeRepoInput(service.get(req.params.id).fullName);
+    return latestRelease('https://api.github.com/repos/' + repo.key, token());
+  });
+
+  app.post<{ Params: { id: string } }>('/api/repos/:id/copies', async req => {
+    const body = parseBody(z.object({ assetId: z.union([z.number().int().positive(), z.string().regex(/^\d+-[\w.+-]+$/).max(220)]).optional() }).strict(), req.body);
+    return saveCopy(service.get(req.params.id).fullName, token(), body.assetId);
+  });
+
   app.get('/api/repos', async (req) => {
     const query = parseQuery(req.query as Record<string, unknown>);
     const items = service.list(query);

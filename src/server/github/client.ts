@@ -55,10 +55,10 @@ function isNetworkError(e: unknown): boolean {
   );
 }
 
-async function githubFetch(url: string, token: string, accept?: string): Promise<Response> {
+export async function githubFetch(url: string, token: string, accept?: string, timeout = config.githubTimeoutMs): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(url, { headers: headers(token, accept), signal: AbortSignal.timeout(config.githubTimeoutMs) });
+    res = await fetch(url, { headers: headers(token, accept), signal: AbortSignal.timeout(timeout) });
   } catch (e) {
     if (isNetworkError(e)) {
       throw new GithubError('Нет связи с GitHub. Проверьте подключение к интернету.', 'offline', 503);

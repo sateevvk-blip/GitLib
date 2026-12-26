@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { TOOL_CATEGORIES } from '../../shared/types.js';
-import type { ChatMessage, ChatReply, Tool, ToolAnalysis, ToolFacets, ToolPatch, ToolQuery, ToolRecommendation, ToolSource, ToolSummary } from '../../shared/types.js';
+import type { RepoSummary, ChatMessage, ChatReply, Tool, ToolAnalysis, ToolFacets, ToolPatch, ToolQuery, ToolRecommendation, ToolSource, ToolSummary } from '../../shared/types.js';
 import { normalizeToolUrl } from '../../shared/tool-url.js';
 import { computeToolFacets, scoreTools, searchTools } from '../../shared/tools-search.js';
 import { applyToolAnalysis, applyToolImage, applyToolPatch, applyToolSource, emptyToolAnalysis, newToolUser, settlePendingAnalysis } from '../../shared/merge.js';
@@ -279,8 +279,8 @@ export class ToolsService {
   }
 
   /** Подбор под задачу (S7). Без LLM или при её сбое — честный поиск по словам, без выдуманных причин. */
-  async recommend(task: string): Promise<ToolRecommendation> {
-    const all = this.store.listSummaries();
+  async recommend(task: string, repos: RepoSummary[] = []): Promise<ToolRecommendation> {
+    const all = [...this.store.listSummaries(), ...repos.map(repoCandidate)];
     if (all.length === 0) return { mode: 'search', items: [], comment: null, notice: 'В библиотеке пока нет инструментов' };
 
     const scored = scoreTools(all, task);
@@ -409,4 +409,19 @@ export class ToolsService {
       }
     }
   }
+}
+
+function repoCandidate(repo: RepoSummary): ToolSummary {
+  return {
+    id: 'repo:' + repo.id, key: repo.key, url: repo.github.htmlUrl, domain: 'github.com',
+    source: {
+      status: 'manual', finalUrl: null, title: repo.fullName, description: repo.github.description,
+      siteName: 'GitHub', lang: null, textChars: 0, iconPath: null, imagePath: null, fetchedAt: null, error: null,
+    },
+    analysis: { ...emptyToolAnalysis(), summary: repo.analysis.summary ?? repo.github.description, useCases: repo.analysis.useCases },
+    user: {
+      ...newToolUser(), confirmed: true, category: 'Репозиторий', addedAt: repo.user.addedAt,
+      tags: [...new Set([...repo.github.topics, ...repo.user.topics, ...repo.analysis.suggestedTopics])],
+    },
+  };
 }
