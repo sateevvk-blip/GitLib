@@ -92,7 +92,7 @@ const ChatBody = z
 
 const RecommendBody = z.object({ task: z.string().trim().min(3, 'Опишите задачу хотя бы в трёх символах').max(1000) }).strict();
 
-export function registerToolRoutes(app: FastifyInstance, service: ToolsService): void {
+export function registerToolRoutes(app: FastifyInstance, service: ToolsService, library: import("../library/service.js").LibraryService): void {
   app.get('/api/tools', async (req) => {
     const items = service.list(parseQuery(req.query as Record<string, unknown>));
     return { items, total: items.length };
@@ -103,7 +103,7 @@ export function registerToolRoutes(app: FastifyInstance, service: ToolsService):
 
   app.post('/api/tools/recommend', async (req) => {
     const { task } = parseBody(RecommendBody, req.body);
-    return service.recommend(task);
+    return service.recommend(task, library.list({}));
   });
 
   app.post('/api/tools', async (req, reply) => {

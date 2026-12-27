@@ -141,8 +141,8 @@ export function buildApp(opts: AppOptions): AppContext {
     });
   }
 
-  registerRepoRoutes(app, service);
-  registerToolRoutes(app, toolsService);
+  registerRepoRoutes(app, service, () => settings.get().githubToken);
+  registerToolRoutes(app, toolsService, service);
   registerCollectionRoutes(app, service);
   registerSettingsRoutes(app, settings);
   registerTransferRoutes(app, { store, toolsStore, dataDir: opts.dataDir, appVersion: config.appVersion });

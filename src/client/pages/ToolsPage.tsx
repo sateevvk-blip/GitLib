@@ -68,7 +68,7 @@ export function ToolsPage() {
 
   const sheetDate = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-  if (catalogEmpty) {
+  if (catalogEmpty && !recommending && !task) {
     return (
       <main className="page">
         <EmptyState
@@ -78,6 +78,7 @@ export function ToolsPage() {
           text="Вставьте адрес сайта, сервиса или библиотеки. GitLib прочитает страницу, опишет её по-русски и положит карточку на полку."
         >
           <AddToolForm autoFocus={window.matchMedia?.('(hover: hover) and (pointer: fine)').matches} />
+          <button className="btn" onClick={() => setRecommending(true)}>Подобрать под задачу</button>
         </EmptyState>
       </main>
     );

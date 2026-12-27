@@ -244,6 +244,12 @@ describe('заставка: условия показа', () => {
     expect(shouldPlayIntro()).toBe(false);
   });
 
+  it('отключение заставки действует и в новой вкладке', () => {
+    fakeWindow();
+    vi.stubGlobal('localStorage', { getItem: () => '0' });
+    expect(shouldPlayIntro()).toBe(false);
+  });
+
   it('prefers-reduced-motion отключает заставку', () => {
     fakeWindow({ reduced: true });
     expect(shouldPlayIntro()).toBe(false);

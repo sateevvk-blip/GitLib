@@ -201,6 +201,7 @@ async function packageTarget(target, blob) {
   } else {
     const app = path.join(outDir, 'GitLib.app');
     await makeExecutable(target, blob, path.join(app, 'Contents', 'Resources', 'gitlib-server'));
+    fs.copyFileSync(path.join(templates, 'macos', 'GitLib.icns'), path.join(app, 'Contents', 'Resources', 'GitLib.icns'));
     writeTemplate('Info.plist', path.join(app, 'Contents', 'Info.plist'));
     buildMacMenu(target, path.join(app, 'Contents', 'MacOS', 'GitLib'));
     writeTemplate('README-macos.md', path.join(outDir, 'README.md'));

@@ -12,7 +12,8 @@ release/
 дизайн/
 иконки/
 mascot-3d/
-docs/
+/docs/*
+!/docs/context-map.md
 .claude/
 CLAUDE.md
 graphify-out/

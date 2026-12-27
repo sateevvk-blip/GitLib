@@ -2105,9 +2105,24 @@ a.skills-status { text-decoration: underline; text-underline-offset: 2px; }
   min-width: 0;
   counter-reset: panel;
 }
-.repo-aside {
+.copies-panel {
+  overflow-wrap: anywhere;
+}
+
+.copies-panel .btn {
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  white-space: normal;
+  margin-top: 8px;
+}
+
+.tool-page .repo-aside {
   position: sticky;
   top: 90px;
+}
+
+.repo-aside {
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -3897,7 +3912,7 @@ a.skills-status { text-decoration: underline; text-underline-offset: 2px; }
   .repo-layout {
     grid-template-columns: 1fr;
   }
-  .repo-aside {
+  .tool-page .repo-aside {
     position: static;
   }
 }

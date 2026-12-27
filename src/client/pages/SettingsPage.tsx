@@ -3,6 +3,7 @@ import { Download, Upload } from 'lucide-react';
 import type { DuplicateStrategy, ImportPreview } from '../../shared/types.js';
 import { api, ApiError } from '../api/client';
 import { useImport, useSettings, useUpdateSettings } from '../api/hooks';
+import { INTRO_ENABLED_KEY, introEnabled } from '../intro/gate';
 import { useTheme, type ThemePreference } from '../lib/theme';
 import { toast, errorMessage } from '../lib/toast';
 import { plural } from '../lib/format';
@@ -12,6 +13,7 @@ import { MascotPicker } from '../mascot/MascotPicker';
 type Probe = { ok: boolean; message: string } | null;
 
 export function SettingsPage() {
+  const [showIntro, setShowIntro] = useState(introEnabled);
   const settings = useSettings();
   const save = useUpdateSettings();
   const { preference, setTheme } = useTheme();
@@ -209,7 +211,7 @@ export function SettingsPage() {
 
         <section className="panel settings-section">
           <h2>Внешний вид</h2>
-          <p className="lead">Тема применяется сразу и запоминается в этом браузере.</p>
+          <p className="lead">Тема и настройка заставки сохраняются в этом браузере.</p>
           <div className="theme-switch" role="radiogroup" aria-label="Тема">
             {(['light', 'dark', 'system'] as ThemePreference[]).map((t) => (
               <button key={t} type="button" role="radio" aria-checked={preference === t} className={preference === t ? 'is-active' : ''} onClick={() => setTheme(t)}>
@@ -217,6 +219,16 @@ export function SettingsPage() {
               </button>
             ))}
           </div>
+          <label style={{ display: 'block', marginTop: 16 }}>
+            <input type="checkbox" checked={showIntro} onChange={({ target }) => {
+              try {
+                localStorage.setItem(INTRO_ENABLED_KEY, target.checked ? '1' : '0');
+                setShowIntro(target.checked);
+              } catch {
+                toast('error', 'Не удалось сохранить настройку заставки в браузере');
+              }
+            }} /> Показывать заставку при запуске
+          </label>
         </section>
       </div>
     </main>

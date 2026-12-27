@@ -8,7 +8,7 @@ import { config } from '../src/server/config.js';
 import type { chatAboutTool, rankTools } from '../src/server/ai/tool-analyzer.js';
 import { newToolUser } from '../src/shared/merge.js';
 import type { ChatMessage } from '../src/shared/types.js';
-import { makeSettings, makeSource, makeTool, tempDataDir } from './helpers.js';
+import { makeRepo, makeSettings, makeSource, makeTool, tempDataDir } from './helpers.js';
 
 type Rank = typeof rankTools;
 type Fake = (task: string, c: Parameters<Rank>[1]) => Promise<Omit<Awaited<ReturnType<Rank>>, 'shown'> & { shown?: string[] }>;
@@ -29,6 +29,14 @@ function setup(o: { llm?: boolean; rank?: Fake; chat?: Chat } = {}) {
 }
 
 describe('recommend', () => {
+  it('ищет по обеим библиотекам без LLM', async () => {
+    const { service, add } = setup({ llm: false });
+    const tool = add('https://example.org', 'diagram');
+    const repo = makeRepo('octo/diagram');
+    const result = await service.recommend('diagram', [repo]);
+    expect(result.items.map(item => item.tool.id).sort()).toEqual([tool.id, 'repo:' + repo.id].sort());
+  });
+
   it('пустая библиотека: модель не вызывается, items пуст', async () => {
     let called = 0;
     const { service } = setup({ rank: async () => (called++, { matches: [], comment: null }) });

@@ -22,6 +22,7 @@ import type { Repo, RepoStatus } from '../../shared/types.js';
 import { STATUS_LABELS } from '../../shared/types.js';
 import { useAnalyzeRepo, useCollectionMutations, useCollections, useDeleteRepo, usePatchRepo, useRefreshRepo, useRepo, useSettings } from '../api/hooks';
 import { Avatar } from '../components/Avatar';
+import { CopiesPanel } from '../components/CopiesPanel';
 import { SkillsPanel } from '../components/SkillsPanel';
 import { StatusSelect } from '../components/StatusBadge';
 import { Markdown } from '../components/Markdown';
@@ -421,6 +422,8 @@ export function RepoPage() {
               </button>
             </form>
           </section>
+
+          <CopiesPanel key={'copies-' + repo.id} id={repo.id} online={online} />
 
           <div className="muted" style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, padding: '0 6px' }}>
             Добавлен {formatDate(repo.user.addedAt)} · правки {relativeDate(repo.user.updatedAt)}

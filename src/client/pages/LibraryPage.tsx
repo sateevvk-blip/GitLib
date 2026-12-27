@@ -1,3 +1,5 @@
+import { RecommendPanel } from '../components/RecommendPanel';
+import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { LayoutGrid, Rows3, X } from 'lucide-react';
 import type { RepoSummary, SortKey } from '../../shared/types.js';
@@ -40,6 +42,8 @@ function useViewMode() {
 }
 
 export function LibraryPage() {
+  const navigate = useNavigate();
+  const [task, setTask] = useState<string | null>(null);
   const { query, update, toggleIn, clear, filtered } = useLibraryQuery();
   const repos = useRepos(query);
   const facets = useFacets();
@@ -72,7 +76,7 @@ export function LibraryPage() {
   const activeCollection = collections.data?.find((c) => c.id === query.collectionId);
   const sheetDate = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-  if (libraryEmpty) {
+  if (libraryEmpty && task === null) {
     return (
       <main className="page">
         <EmptyState
@@ -82,6 +86,7 @@ export function LibraryPage() {
           text="Вставьте ссылку на GitHub-репозиторий. GitLib загрузит описание и README, составит сводку на русском и положит проект на полку."
         >
           <AddRepoForm autoFocus />
+          <button className="btn" onClick={() => setTask('')}>Подобрать под задачу</button>
         </EmptyState>
       </main>
     );
@@ -112,6 +117,7 @@ export function LibraryPage() {
             </div>
           </div>
           <div className="lib-tools">
+            <button className="btn" onClick={() => setTask('')}>Подобрать под задачу</button>
             <label className="visually-hidden" htmlFor="sort">
               Сортировка
             </label>
@@ -134,6 +140,10 @@ export function LibraryPage() {
         </div>
 
         <AddRepoForm compact />
+        {task !== null && (
+          <RecommendPanel initialTask={task} onTaskChange={setTask} onClose={() => setTask(null)}
+            activeTags={[]} onTagClick={(tag) => navigate('/tools?tags=' + encodeURIComponent(tag))} />
+        )}
 
         {filtered && (
           <div className="active-filters">
